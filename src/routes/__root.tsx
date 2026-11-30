@@ -86,12 +86,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "FaydaLink" },
       { name: "description", content: "Concept demo of a self-service onboarding portal for connecting to a national digital ID system." },
-      { name: "author", content: "Lovable" },
+      { name: "author", content: "FaydaLink · Independent concept demo" },
       { property: "og:title", content: "FaydaLink" },
       { property: "og:description", content: "Concept demo of a self-service onboarding portal for connecting to a national digital ID system." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
