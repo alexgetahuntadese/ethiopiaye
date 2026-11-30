@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application rules
+- Keep prototype state in DemoProvider without persistence or network calls so the competition walkthrough needs no credentials.
+- Centralize readiness gates and pilot benchmarks in onboarding-rules and sample cohort data in pilot-data so partner and team views share the same rules.
+- Use browser-generated downloads for illustrative connector samples and reports; never claim they are official SDKs or live integration evidence.

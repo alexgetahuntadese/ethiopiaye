@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as BuildRouteImport } from './routes/build'
 import { Route as ChecklistRouteImport } from './routes/checklist'
 import { Route as GoLiveRouteImport } from './routes/go-live'
+import { Route as PilotRouteImport } from './routes/pilot'
 import { Route as RequestRouteImport } from './routes/request'
 import { Route as TeamRouteImport } from './routes/team'
 
@@ -36,6 +37,11 @@ const GoLiveRoute = GoLiveRouteImport.update({
   path: '/go-live',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PilotRoute = PilotRouteImport.update({
+  id: '/pilot',
+  path: '/pilot',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RequestRoute = RequestRouteImport.update({
   id: '/request',
   path: '/request',
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/build': typeof BuildRoute
   '/checklist': typeof ChecklistRoute
   '/go-live': typeof GoLiveRoute
+  '/pilot': typeof PilotRoute
   '/request': typeof RequestRoute
   '/team': typeof TeamRoute
 }
@@ -60,6 +67,7 @@ export interface FileRoutesByTo {
   '/build': typeof BuildRoute
   '/checklist': typeof ChecklistRoute
   '/go-live': typeof GoLiveRoute
+  '/pilot': typeof PilotRoute
   '/request': typeof RequestRoute
   '/team': typeof TeamRoute
 }
@@ -69,20 +77,24 @@ export interface FileRoutesById {
   '/build': typeof BuildRoute
   '/checklist': typeof ChecklistRoute
   '/go-live': typeof GoLiveRoute
+  '/pilot': typeof PilotRoute
   '/request': typeof RequestRoute
   '/team': typeof TeamRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/build' | '/checklist' | '/go-live' | '/request' | '/team'
+  fullPaths:
+    '/' | '/build' | '/checklist' | '/go-live' | '/pilot' | '/request' | '/team'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/build' | '/checklist' | '/go-live' | '/request' | '/team'
+  to:
+    '/' | '/build' | '/checklist' | '/go-live' | '/pilot' | '/request' | '/team'
   id:
     | '__root__'
     | '/'
     | '/build'
     | '/checklist'
     | '/go-live'
+    | '/pilot'
     | '/request'
     | '/team'
   fileRoutesById: FileRoutesById
@@ -92,6 +104,7 @@ export interface RootRouteChildren {
   BuildRoute: typeof BuildRoute
   ChecklistRoute: typeof ChecklistRoute
   GoLiveRoute: typeof GoLiveRoute
+  PilotRoute: typeof PilotRoute
   RequestRoute: typeof RequestRoute
   TeamRoute: typeof TeamRoute
 }
@@ -126,6 +139,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GoLiveRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pilot': {
+      id: '/pilot'
+      path: '/pilot'
+      fullPath: '/pilot'
+      preLoaderRoute: typeof PilotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/request': {
       id: '/request'
       path: '/request'
@@ -148,6 +168,7 @@ const rootRouteChildren: RootRouteChildren = {
   BuildRoute: BuildRoute,
   ChecklistRoute: ChecklistRoute,
   GoLiveRoute: GoLiveRoute,
+  PilotRoute: PilotRoute,
   RequestRoute: RequestRoute,
   TeamRoute: TeamRoute,
 }

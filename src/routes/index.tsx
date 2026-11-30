@@ -1,67 +1,45 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Clock, Target, Building2, ListChecks, Code2, ShieldCheck } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { ArrowRight, ArrowUpRight, Clock3, CircleCheck, MessagesSquare, Zap, Building2, Wallet, Landmark, Check, Link2, ShieldCheck, Code2, FileCheck2, Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { useDemo } from '@/lib/demo-store';
+import { PARTNERS } from '@/lib/pilot-data';
 
-export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "FaydaConnect Demo · Connect to the national ID in days" },
-      { name: "description", content: "Self-service onboarding portal concept for institutions connecting to a national digital ID system." },
-      { property: "og:title", content: "FaydaConnect Demo" },
-      { property: "og:description", content: "Connect to the national ID system in days, not weeks." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: Index,
+export const Route = createFileRoute('/')({
+  head: () => ({ meta: [
+    { title: 'FaydaLink · Partner workspace' }, { name: 'description', content: 'Your guided institution-to-Fayda onboarding workspace, from readiness to sandbox testing and production review.' },
+    { property: 'og:title', content: 'FaydaLink · Partner workspace' }, { property: 'og:description', content: 'Institutions connected in days. A partner onboarding concept for the Fayda ecosystem.' },
+    { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' },
+  ] }), component: Overview,
 });
 
-const stats = [
-  { icon: Clock, value: "14 days", label: "average onboarding today" },
-  { icon: Target, value: "Under 7 days", label: "our goal with self-service" },
-  { icon: Building2, value: "150+", label: "institutions connected" },
+const METRICS = [
+  { icon: Clock3, value: '7.4', unit: 'days', title: 'Average time to go-live', trend: '47% below the 14-day baseline', tone: 'primary' },
+  { icon: CircleCheck, value: '68', unit: '%', title: 'First-time completion', trend: '+18 points since week 1', tone: 'primary' },
+  { icon: MessagesSquare, value: '4.2', unit: '', title: 'Questions per partner', trend: 'Down from 6.5 in week 1', tone: 'primary' },
+  { icon: Zap, value: '38', unit: 'min', title: 'Average answer time', trend: '54% faster than week 1', tone: 'primary' },
+];
+const STAGES = [
+  { n: '01', title: 'Request', detail: 'Institution & readiness', icon: Building2 },
+  { n: '02', title: 'Checklist', detail: 'Requirements & owners', icon: FileCheck2 },
+  { n: '03', title: 'Build & test', detail: 'Connector & sandbox', icon: Code2 },
+  { n: '04', title: 'Self-check', detail: 'Validate every requirement', icon: ShieldCheck },
+  { n: '05', title: 'Go-live', detail: 'Review & approval', icon: CircleCheck },
 ];
 
-const how = [
-  { icon: ListChecks, t: "Full checklist up front", d: "Every requirement published on day one. No surprises in week two." },
-  { icon: Code2, t: "Connector kits and sandbox", d: "Sample code in Java, Python and Node, plus 10 ready-made test cases." },
-  { icon: ShieldCheck, t: "Self-check before review", d: "Catch missing items yourself, so review passes the first time." },
-];
-
-function Index() {
-  return (
-    <div>
-      <section className="bg-hero text-primary-foreground">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:py-24">
-          <p className="inline-block rounded-full border border-primary-foreground/30 px-3 py-1 text-xs font-medium">For banks, wallet providers and government agencies</p>
-          <h1 className="mt-5 max-w-3xl font-display text-4xl font-bold leading-tight tracking-tight sm:text-6xl">Connect to the national ID system in days, not weeks.</h1>
-          <p className="mt-5 max-w-xl text-lg text-primary-foreground/80">Answer five questions, get your personal checklist, test in the sandbox and go live, all in one place.</p>
-          <Button asChild size="lg" variant="secondary" className="mt-8 h-12 rounded-full px-7 text-base">
-            <Link to="/request">Start onboarding <ArrowRight className="size-4" /></Link>
-          </Button>
-        </div>
-      </section>
-      <section className="mx-auto -mt-10 grid max-w-6xl gap-4 px-4 sm:grid-cols-3">
-        {stats.map((s) => (
-          <div key={s.value} className="rounded-3xl border bg-card p-6 shadow-elegant">
-            <s.icon className="size-6 text-primary" />
-            <p className="mt-4 font-display text-3xl font-bold">{s.value}</p>
-            <p className="text-sm text-muted-foreground">{s.label}</p>
-          </div>
-        ))}
-      </section>
-      <section className="mx-auto max-w-6xl px-4 py-16">
-        <h2 className="font-display text-2xl font-bold">How it works</h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          {how.map((h, i) => (
-            <div key={h.t} className="rounded-3xl bg-muted p-6">
-              <div className="flex items-center gap-3"><span className="flex size-10 items-center justify-center rounded-2xl bg-card text-primary"><h.icon className="size-5" /></span><span className="text-sm font-semibold text-primary">Step {i + 1}</span></div>
-              <p className="mt-4 font-semibold">{h.t}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{h.d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-    </div>
-  );
+function Overview() {
+  const d = useDemo();
+  const active = d.steps.length > 0;
+  const stage = d.approved ? '/go-live' : d.submittedForReview ? '/go-live' : '/checklist';
+  return <div className="px-5 py-7 sm:px-8 sm:py-9">
+    <div className="mb-7 flex flex-wrap items-start justify-between gap-4"><div><p className="mb-1.5 text-xs text-muted-foreground">Partner workspace / Overview</p><h1 className="font-display text-3xl font-bold">A faster path to Fayda.</h1><p className="mt-2 text-sm text-muted-foreground">Your connections, progress and next steps. All in one place.</p></div><Button asChild className="h-10"><Link to={active ? stage : '/request'}><Plus className="size-4" />{active ? 'Open my onboarding' : 'New connection'}</Link></Button></div>
+    <div className="mb-3 flex items-center justify-between"><h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Pilot snapshot</h2><Link to="/pilot" className="flex items-center gap-1 text-[11px] text-muted-foreground">Week 4 of 12 · Sample cohort <ArrowUpRight className="size-3" /></Link></div>
+    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">{METRICS.map(m => <div key={m.title} className="rounded-lg border bg-card p-4 sm:p-5"><div className="flex items-center justify-between"><span className="text-xs font-medium text-muted-foreground">{m.title}</span><m.icon className="hidden size-4 text-muted-foreground sm:block" /></div><p className="mt-4 font-display text-3xl font-bold">{m.value}<span className="ml-1.5 text-sm font-medium text-muted-foreground">{m.unit}</span></p><p className="mt-3 text-[10px] font-medium text-primary sm:text-[11px]">{m.trend}</p></div>)}</div>
+    <section className="connection-band relative mt-7 overflow-hidden bg-primary px-6 py-7 text-primary-foreground sm:px-8">
+      <div className="relative z-10 max-w-lg"><p className="text-[10px] font-semibold uppercase tracking-widest text-primary-foreground/70">{active ? 'Your active connection' : 'Your next connection starts here'}</p><h2 className="mt-3 font-display text-2xl font-bold sm:text-3xl">{active ? d.form.name : 'FaydaLink'}<span className="mt-1 block text-lg font-medium text-primary-foreground/80">{active ? d.approved ? 'Sandbox journey approved.' : 'One checklist. A clear way forward.' : 'Institutions connected in days, not weeks.'}</span></h2><p className="mt-3 max-w-md text-sm leading-relaxed text-primary-foreground/75">{active ? `${d.doneCount} of 10 requirements complete · ${d.daysElapsed} simulated days elapsed` : 'From the first request to production review. Built for banks, wallets and public institutions.'}</p><div className="mt-6 flex flex-wrap items-center gap-3"><Button asChild variant="secondary" className="h-10"><Link to={active ? stage : '/request'}>{active ? 'Continue onboarding' : 'Start onboarding'}<ArrowRight className="size-4" /></Link></Button>{!active && <Button variant="ghost" className="text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" asChild><Link to="/checklist" onClick={d.loadSample}>Explore sample journey <ArrowUpRight className="size-4" /></Link></Button>}</div>{active && <Progress value={d.doneCount * 10} className="mt-5 max-w-sm bg-primary-foreground/20 [&>div]:bg-primary-foreground" />}</div>
+      <div className="connection-visual absolute bottom-5 right-6 hidden h-48 w-64 items-center justify-center xl:flex" aria-label="Banks, wallets and agencies connected to Fayda"><svg viewBox="0 0 260 200" className="absolute inset-0 h-full w-full text-primary-foreground/35" role="img" aria-label="Institution connection topology"><path d="M45 35H130V100M45 165H130V100M225 100H130" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 5" /><circle cx="130" cy="100" r="57" fill="none" stroke="currentColor" strokeWidth="1" /><circle cx="130" cy="100" r="74" fill="none" stroke="currentColor" strokeWidth=".5" /></svg><span className="absolute left-4 top-2 flex size-12 items-center justify-center rounded-lg border border-primary-foreground/20 bg-primary"><Building2 className="size-5" /></span><span className="absolute bottom-2 left-4 flex size-12 items-center justify-center rounded-lg border border-primary-foreground/20 bg-primary"><Wallet className="size-5" /></span><span className="flex size-20 flex-col items-center justify-center gap-1 rounded-2xl bg-secondary text-primary shadow-elegant"><Link2 className="size-7" /><span className="text-[10px] font-bold">FAYDA</span></span><span className="absolute right-0 flex size-12 items-center justify-center rounded-lg border border-primary-foreground/20 bg-primary"><Landmark className="size-5" /></span></div>
+    </section>
+    <section className="mt-7"><div className="flex items-center justify-between"><h2 className="font-display text-base font-bold">One path. Five clear stages.</h2><span className="text-[11px] text-muted-foreground">Full checklist from day one</span></div><div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 border-y py-5 sm:grid-cols-5">{STAGES.map((s, i) => <div key={s.n} className="relative"><div className="flex items-center gap-2"><span className={`flex size-8 items-center justify-center rounded-md ${active && i < 2 ? 'bg-accent text-primary' : 'bg-muted text-muted-foreground'}`}>{active && i === 0 ? <Check className="size-4" /> : <s.icon className="size-4" />}</span><span className="text-[10px] font-medium text-muted-foreground">{s.n}</span></div><h3 className="mt-2.5 text-sm font-semibold">{s.title}</h3><p className="mt-1 text-[11px] text-muted-foreground">{s.detail}</p></div>)}</div></section>
+    <div className="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]"><section><div className="mb-4 flex items-center justify-between"><h2 className="font-display text-base font-bold">Connections in motion</h2><Link to="/team" className="flex items-center gap-1 text-xs font-medium text-primary">View pipeline <ArrowUpRight className="size-3" /></Link></div><div className="overflow-x-auto"><table className="w-full text-left text-xs"><thead className="border-y bg-muted/40 text-[10px] uppercase tracking-wider text-muted-foreground"><tr><th className="px-3 py-3 font-medium">Institution</th><th className="px-3 font-medium">Stage</th><th className="px-3 font-medium">Progress</th></tr></thead><tbody>{PARTNERS.slice(0, 3).map(p => <tr key={p.name} className="border-b"><td className="flex min-w-44 items-center gap-3 py-4"><span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-secondary text-[10px] font-semibold">{p.initials}</span><div><p className="font-semibold">{p.name}</p><p className="mt-1 text-[10px] text-muted-foreground">{p.type}</p></div></td><td className="px-3"><span className="whitespace-nowrap rounded bg-accent px-2 py-1 text-[10px] font-medium text-primary">{p.stage}</span></td><td className="min-w-28 px-3"><div className="flex items-center gap-2"><Progress value={p.progress} className="h-1.5 w-16" /><span className="text-[10px] text-muted-foreground">{p.progress}%</span></div></td></tr>)}</tbody></table></div></section><section className="border-l-0 xl:border-l xl:pl-7"><div className="mb-4 flex items-center justify-between"><h2 className="font-display text-base font-bold">Built around the challenge</h2><ShieldCheck className="size-4 text-primary" /></div><p className="text-sm leading-relaxed text-muted-foreground">A self-service path for the Fayda ecosystem. Teams handle exceptions, not every step.</p><dl className="mt-5 grid grid-cols-3 gap-3"><div><dt className="font-display text-xl font-bold">14<span className="ml-1 text-xs text-muted-foreground">days</span></dt><dd className="mt-1 text-[10px] text-muted-foreground">Today’s baseline</dd></div><div><dt className="font-display text-xl font-bold">150+</dt><dd className="mt-1 text-[10px] text-muted-foreground">Connected institutions</dd></div><div><dt className="font-display text-xl font-bold">300M+</dt><dd className="mt-1 text-[10px] text-muted-foreground">Accounts to link</dd></div></dl><p className="mt-5 text-[10px] leading-relaxed text-muted-foreground">Challenge brief · FaydaVerse & EIH, 2026; National Bank of Ethiopia, Dec 2025. Pilot results above are illustrative.</p></section></div>
+  </div>;
 }

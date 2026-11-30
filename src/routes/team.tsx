@@ -1,102 +1,46 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { AlertTriangle, Clock, MessageSquare, Repeat, Timer } from "lucide-react";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { PageTitle } from "@/components/fc/Shell";
-import { useDemo } from "@/lib/demo-store";
+import { createFileRoute } from '@tanstack/react-router';
+import { useState } from 'react';
+import { AlertTriangle, ArrowUpRight, Search, CheckCircle2, Send, Download, Clock3, Users } from 'lucide-react';
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Progress } from '@/components/ui/progress';
+import { PageTitle } from '@/components/fc/Shell';
+import { useDemo } from '@/lib/demo-store';
+import { PARTNERS, STAGE_AVG } from '@/lib/pilot-data';
+import { isStuck } from '@/lib/onboarding-rules';
+import { csvCell, downloadFile } from '@/lib/download';
 
-export const Route = createFileRoute("/team")({
-  head: () => ({
-    meta: [
-      { title: "Team view · FaydaConnect Demo" },
-      { name: "description", content: "Onboarding pipeline, stuck partners, stage timings and escalated questions." },
-      { property: "og:title", content: "Team view · FaydaConnect Demo" },
-      { property: "og:description", content: "Internal dashboard for the ID onboarding team." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: TeamPage,
-});
-
-const INSTITUTIONS = [
-  { name: "Entoto Savings Bank", type: "Bank", stage: "Build", days: 2 },
-  { name: "Tana Wallet", type: "Wallet provider", stage: "Self-check", days: 5 },
-  { name: "Abay Microfinance", type: "Bank", stage: "Checklist", days: 4 },
-  { name: "Ministry of Civil Service", type: "Government agency", stage: "Request", days: 1 },
-  { name: "Lalibela Pay", type: "Wallet provider", stage: "Go-live", days: 1 },
-  { name: "Simien Cooperative Bank", type: "Bank", stage: "Build", days: 3 },
-];
-
-const STAGE_AVG = [
-  { stage: "Request", days: 0.8 }, { stage: "Checklist", days: 2.1 }, { stage: "Build", days: 2.6 }, { stage: "Self-check", days: 1.2 }, { stage: "Go-live", days: 0.7 },
-];
-
-const METRICS = [
-  { icon: Clock, label: "Avg. days to go-live", value: "7.4", sub: "vs 14 national baseline" },
-  { icon: Repeat, label: "Complete first time", value: "68%", sub: "passed review without rework" },
-  { icon: MessageSquare, label: "Questions per partner", value: "4.2", sub: "71% answered by assistant" },
-  { icon: Timer, label: "Avg. answer time", value: "38 min", sub: "for escalated questions" },
-];
+export const Route = createFileRoute('/team')({ head: () => ({ meta: [
+  { title: 'Partner pipeline · FaydaLink' }, { name: 'description', content: 'Track institution onboarding, stage bottlenecks and engineer escalations in the FaydaLink sample cohort.' },
+  { property: 'og:title', content: 'Partner pipeline · FaydaLink' }, { property: 'og:description', content: 'An exception-first workspace for institution onboarding teams.' },
+  { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' },
+] }), component: TeamPage });
 
 function TeamPage() {
-  const { escalations } = useDemo();
-  return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <PageTitle eyebrow="Team view" title="Onboarding pipeline" sub="Sample data for six fictional institutions." />
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {METRICS.map((m) => (
-          <div key={m.label} className="rounded-3xl border bg-card p-5">
-            <m.icon className="size-5 text-primary" />
-            <p className="mt-3 font-display text-3xl font-bold">{m.value}</p>
-            <p className="text-sm font-medium">{m.label}</p>
-            <p className="text-xs text-muted-foreground">{m.sub}</p>
-          </div>
-        ))}
-      </div>
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <div className="rounded-3xl border bg-card p-2 sm:p-4">
-          <h2 className="p-3 font-semibold">Institutions</h2>
-          <Table>
-            <TableHeader><TableRow><TableHead>Institution</TableHead><TableHead>Stage</TableHead><TableHead className="text-right">Days in stage</TableHead><TableHead>Flag</TableHead></TableRow></TableHeader>
-            <TableBody>
-              {INSTITUTIONS.map((i) => (
-                <TableRow key={i.name}>
-                  <TableCell><p className="font-medium">{i.name}</p><p className="text-xs text-muted-foreground">{i.type}</p></TableCell>
-                  <TableCell><span className="rounded-full bg-accent px-2.5 py-1 text-xs font-medium text-primary">{i.stage}</span></TableCell>
-                  <TableCell className="text-right font-medium">{i.days}</TableCell>
-                  <TableCell>{i.days > 3 && <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-semibold text-destructive"><AlertTriangle className="size-3" />Stuck</span>}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-        <div className="rounded-3xl border bg-card p-5">
-          <h2 className="font-semibold">Average days per stage</h2>
-          <div className="mt-4 h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={STAGE_AVG} margin={{ left: -20 }}>
-                <CartesianGrid vertical={false} stroke="var(--border)" />
-                <XAxis dataKey="stage" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
-                <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
-                <Tooltip cursor={{ fill: "var(--muted)" }} />
-                <Bar dataKey="days" fill="var(--primary)" radius={[8, 8, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      </div>
-      <div className="mt-6 rounded-3xl border bg-card p-5">
-        <h2 className="font-semibold">Escalated questions <span className="ml-1 rounded-full bg-muted px-2 py-0.5 text-xs">{escalations.length}</span></h2>
-        <ul className="mt-3 divide-y">
-          {escalations.map((e) => (
-            <li key={e.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-3">
-              <div className="min-w-0"><p className="font-medium">{e.question}</p><p className="text-xs text-muted-foreground">{e.institution}</p></div>
-              <span className="shrink-0 text-xs text-muted-foreground">{e.askedAt}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  );
+  const d = useDemo();
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState('All stages');
+  const [selected, setSelected] = useState<(typeof PARTNERS)[number] | null>(null);
+  const [replyId, setReplyId] = useState<number | null>(null);
+  const [reply, setReply] = useState('');
+  const [showAnswered, setShowAnswered] = useState(false);
+  const partners = d.steps.length ? [...PARTNERS.filter(p => p.name !== d.form.name), { name: d.form.name, type: d.form.type, initials: d.form.name.split(' ').slice(0, 2).map(w => w.charAt(0)).join(''), stage: d.approved ? 'Go-live' : d.submittedForReview ? 'Self-check' : d.doneCount > 4 ? 'Build' : 'Checklist', days: d.daysElapsed, progress: d.doneCount * 10, owner: 'Hana T.' }] : PARTNERS;
+  const visible = partners.filter(p => p.name.toLowerCase().includes(search.toLowerCase()) && (filter === 'All stages' || filter === 'Needs attention' && isStuck(p.days) || p.stage === filter));
+  const questions = d.escalations.filter(e => showAnswered ? !!e.answer : !e.answer);
+  const exportPipeline = () => downloadFile('faydalink-sample-pipeline.csv', [['Institution', 'Type', 'Stage', 'Days', 'Progress', 'Owner', 'Sample data'], ...partners.map(p => [p.name, p.type, p.stage, p.days, p.progress, p.owner, 'Fictional'])].map(row => row.map(csvCell).join(',')).join('\n'), 'text/csv');
+  return <div className="px-5 py-8 sm:px-8">
+    <div className="flex flex-wrap justify-between gap-3"><PageTitle eyebrow="Team workspace · Sample cohort" title="Partner pipeline" sub="Keep partners moving. Focus your team on the exceptions." /><Button variant="outline" onClick={exportPipeline}><Download />Export pipeline</Button></div>
+    <div className="mb-7 grid grid-cols-3 divide-x border-y py-5"><div className="pr-3"><p className="text-[11px] text-muted-foreground">Active partners</p><p className="mt-2 font-display text-2xl font-bold">{partners.length}</p></div><div className="px-4"><p className="text-[11px] text-muted-foreground">Need attention</p><p className="mt-2 font-display text-2xl font-bold text-destructive">{partners.filter(p => isStuck(p.days)).length}</p></div><div className="pl-4"><p className="text-[11px] text-muted-foreground">Open questions</p><p className="mt-2 font-display text-2xl font-bold">{d.escalations.filter(e => !e.answer).length}</p></div></div>
+    <section><div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h2 className="font-display font-bold">Institutions <span className="ml-2 text-xs font-normal text-muted-foreground">{visible.length} partners</span></h2><div className="flex flex-wrap gap-2"><div className="relative"><Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input aria-label="Search institutions" placeholder="Search institutions…" value={search} onChange={e => setSearch(e.target.value)} className="w-52 bg-card pl-9" /></div><Select value={filter} onValueChange={setFilter}><SelectTrigger aria-label="Filter partners" className="w-40 bg-card"><SelectValue /></SelectTrigger><SelectContent>{['All stages', 'Needs attention', 'Request', 'Checklist', 'Build', 'Self-check', 'Go-live'].map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent></Select></div></div>
+      <Table><TableHeader><TableRow className="bg-muted/50"><TableHead>Institution</TableHead><TableHead>Stage</TableHead><TableHead>Progress</TableHead><TableHead className="whitespace-nowrap">Days in stage</TableHead><TableHead>Owner</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader><TableBody>{visible.map(p => <TableRow key={p.name}><TableCell className="min-w-52"><div className="flex items-center gap-3"><span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-secondary text-xs font-semibold">{p.initials}</span><div><p className="text-xs font-semibold">{p.name}</p><p className="mt-1 text-[10px] text-muted-foreground">{p.type}</p></div></div></TableCell><TableCell><span className="whitespace-nowrap rounded bg-accent px-2 py-1 text-[10px] font-medium text-primary">{p.stage}</span></TableCell><TableCell className="min-w-28"><div className="flex items-center gap-2"><Progress value={p.progress} className="h-1.5 w-16" /><span className="text-[10px] text-muted-foreground">{p.progress}%</span></div></TableCell><TableCell className="text-xs">{p.days} days</TableCell><TableCell className="whitespace-nowrap text-xs text-muted-foreground">{p.owner}</TableCell><TableCell>{isStuck(p.days) ? <span className="inline-flex items-center gap-1 whitespace-nowrap text-[10px] font-medium text-destructive"><AlertTriangle className="size-3" />Stuck</span> : <span className="inline-flex items-center gap-1 whitespace-nowrap text-[10px] text-primary"><span className="size-1 rounded-full bg-primary" />On track</span>}</TableCell><TableCell><Button variant="ghost" size="icon" aria-label={`View ${p.name}`} onClick={() => setSelected(p)}><ArrowUpRight /></Button></TableCell></TableRow>)}{!visible.length && <TableRow><TableCell colSpan={7} className="py-10 text-center text-sm text-muted-foreground">No institutions match this filter.</TableCell></TableRow>}</TableBody></Table>
+      <p className="mt-3 text-[10px] text-muted-foreground">Stuck = more than 3 days in the current stage. Your active session is included; its days are simulated.</p>
+    </section>
+    <div className="mt-9 grid gap-9 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]"><section><h2 className="font-display font-bold">Where time is spent</h2><p className="mt-1 text-xs text-muted-foreground">Average days by stage · illustrative comparison</p><div className="mt-3 flex gap-4 text-[10px] text-muted-foreground"><span className="flex items-center gap-1.5"><span className="size-2 rounded-sm bg-primary" />Pilot</span><span className="flex items-center gap-1.5"><span className="size-2 rounded-sm bg-border" />Baseline allocation</span></div><div className="mt-4 h-56"><ResponsiveContainer width="100%" height="100%"><BarChart data={STAGE_AVG} margin={{ left: -25, right: 5 }}><CartesianGrid vertical={false} stroke="var(--border)" /><XAxis dataKey="stage" tick={{ fontSize: 10 }} tickLine={false} axisLine={false} /><YAxis tick={{ fontSize: 10 }} tickLine={false} axisLine={false} /><Tooltip cursor={{ fill: 'var(--muted)' }} /><Bar dataKey="baseline" name="Baseline (illustrative)" fill="var(--border)" radius={[3, 3, 0, 0]} /><Bar dataKey="days" name="Pilot days (sample)" fill="var(--primary)" radius={[3, 3, 0, 0]} /></BarChart></ResponsiveContainer></div></section>
+    <section><div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-display font-bold">Engineer inbox</h2><div className="flex rounded-md bg-muted p-0.5"><Button size="sm" variant={showAnswered ? 'ghost' : 'secondary'} onClick={() => setShowAnswered(false)}>Open</Button><Button size="sm" variant={showAnswered ? 'secondary' : 'ghost'} onClick={() => setShowAnswered(true)}>Answered</Button></div></div><ul className="mt-4 divide-y border-y">{questions.map(e => <li key={e.id} className="py-4"><p className="text-xs font-semibold leading-relaxed">{e.question}</p><div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] text-muted-foreground"><Users className="size-3" />{e.institution}<span>·</span><Clock3 className="size-3" />{e.askedAt}{!e.answer && <Button size="sm" variant="link" className="ml-auto h-auto p-0 text-[11px]" onClick={() => { setReplyId(e.id); setReply(''); }}>Respond <ArrowUpRight /></Button>}</div>{e.answer && <p className="mt-3 flex gap-2 border-l-2 border-primary pl-3 text-xs leading-relaxed"><CheckCircle2 className="mt-0.5 size-3 shrink-0 text-primary" />{e.answer}</p>}{replyId === e.id && !e.answer && <form className="mt-3 space-y-2" onSubmit={event => { event.preventDefault(); d.answerEscalation(e.id, reply); setReplyId(null); }}><textarea aria-label="Engineer response" value={reply} onChange={event => setReply(event.target.value)} className="min-h-20 w-full rounded-md border bg-card p-3 text-xs outline-none focus:ring-1 focus:ring-ring" placeholder="Add a sample engineer response…" /><div className="flex justify-end gap-2"><Button size="sm" variant="ghost" type="button" onClick={() => setReplyId(null)}>Cancel</Button><Button size="sm" disabled={!reply.trim()}><Send />Send response</Button></div></form>}</li>)}{!questions.length && <li className="py-8 text-center text-xs text-muted-foreground">{showAnswered ? 'No answered questions yet.' : 'All questions answered. Partners are moving.'}</li>}</ul></section></div>
+    <Dialog open={!!selected} onOpenChange={open => !open && setSelected(null)}><DialogContent><DialogHeader><DialogTitle>{selected?.name}</DialogTitle><DialogDescription>Fictional partner record · {selected?.type}</DialogDescription></DialogHeader>{selected && <div className="space-y-5"><div className="flex justify-between border-y py-4 text-sm"><span>{selected.stage} · {selected.days} days</span><span className="text-muted-foreground">Owner: {selected.owner}</span></div><Progress value={selected.progress} /><p className="text-sm">{isStuck(selected.days) ? 'Action needed: the current stage has exceeded the 3-day threshold. Contact the partner to resolve pending requirements.' : 'On track. The next review is scheduled after the current requirements are complete.'}</p><h3 className="text-xs font-semibold text-muted-foreground">Associated questions</h3>{d.escalations.filter(e => e.institution === selected.name).map(e => <p key={e.id} className="border-l-2 pl-3 text-sm">{e.question}<span className="mt-1 block text-xs text-muted-foreground">{e.answer || 'Awaiting engineer response'}</span></p>)}{!d.escalations.some(e => e.institution === selected.name) && <p className="text-xs text-muted-foreground">No escalated questions for this partner.</p>}<Button onClick={() => { setSelected(null); document.getElementById('inbox-anchor')?.scrollIntoView({ behavior: 'smooth' }); }}>Back to pipeline</Button></div>}</DialogContent></Dialog>
+  </div>;
 }

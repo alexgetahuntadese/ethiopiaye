@@ -1,3 +1,4 @@
+import { reviewReady, testOutcome } from "./onboarding-rules";
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 
 export type Owner = "Institution" | "ID team";
@@ -25,6 +26,7 @@ export interface Escalation {
   question: string;
   institution: string;
   askedAt: string;
+  answer?: string;
 }
 
 export interface FormData {
@@ -56,7 +58,7 @@ export const TEST_CASES = [
   { id: 10, name: "mTLS certificate check", pass: "Handshake OK, cert valid until 2027-11-30" },
 ];
 
-function buildSteps(quiz: Record<QuizKey, boolean>): Step[] {
+export function buildSteps(quiz: Record<QuizKey, boolean>): Step[] {
   const base: Omit<Step, "status">[] = [
     { id: 1, title: "Sign the data-sharing agreement", owner: "Institution", estimate: "2 days", why: "No live data can flow until the legal basis is in place.", quizKey: "legal" },
     { id: 2, title: "Upload your security policy", owner: "Institution", estimate: "1 day", why: "Proves personal data is protected end to end.", quizKey: "security" },
@@ -75,7 +77,7 @@ function buildSteps(quiz: Record<QuizKey, boolean>): Step[] {
 const SEED_ESCALATIONS: Escalation[] = [
   { id: 1, question: "Can we cache verification results for 24 hours?", institution: "Abay Microfinance", askedAt: "Nov 27, 10:12" },
   { id: 2, question: "Do you support IPv6-only egress?", institution: "Tana Wallet", askedAt: "Nov 28, 14:40" },
-  { id: 3, question: "Is batch verification available for payroll?", institution: "Ministry of Civil Service", askedAt: "Nov 29, 09:05" },
+  { id: 3, question: "Is batch verification available for payroll?", institution: "Entoto Public Services", askedAt: "Nov 29, 09:05" },
 ];
 
 const emptyQuiz: Record<QuizKey, boolean> = { security: false, testEnv: false, techLead: false, gateway: false, legal: false };
@@ -96,20 +98,23 @@ function useDemoState() {
   const [buildTab, setBuildTab] = useState("kit");
 
   const submitRequest = (f: FormData, q: Record<QuizKey, boolean>) => {
+    reset();
     setForm(f);
     setQuiz(q);
     setSteps(buildSteps(q));
   };
 
-  const setStepStatus = (id: number, status: Status) =>
+  const setStepStatus = (id: number, status: Status) => {
     setSteps((s) => s.map((x) => (x.id === id ? { ...x, status } : x)));
+    if (status !== "Done") { setSubmitted(false); setApproved(false); }
+  };
 
   const runTest = (id: number) => {
     const tc = TEST_CASES.find((t) => t.id === id);
     if (!tc) return;
     let fail = false;
     if (id === 7) {
-      fail = test7Runs === 0;
+      fail = testOutcome(id, test7Runs) === "Fail";
       setTest7Runs((n) => n + 1);
     }
     setTests((t) => ({
@@ -129,6 +134,15 @@ function useDemoState() {
       ...e,
     ]);
 
+  const readyForReview = reviewReady(steps, tests, contactVerified);
+  const submitForReview = () => { if (!readyForReview) return; setStepStatus(9, "Done"); setSubmitted(true); };
+  const approve = () => { if (!readyForReview || !submittedForReview) return; setStepStatus(10, "Done"); setApproved(true); };
+  const answerEscalation = (id: number, answer: string) => {
+    if (!answer.trim()) return;
+    setEscalations(e => e.map(x => x.id === id ? { ...x, answer: answer.trim() } : x));
+  };
+  const loadSample = () => submitRequest({ name: "Entoto Savings Bank", type: "Bank", coreSystem: "Temenos T24", dailyChecks: "1,000 – 10,000", email: "security@entoto-bank.example" }, { security: true, testEnv: true, techLead: true, gateway: false, legal: false });
+
   const doneCount = steps.filter((s) => s.status === "Done").length;
   const allTestsPass = TEST_CASES.every((t) => tests[t.id]?.status === "Pass");
   // Simulated calendar: starts at day 1 and grows as work is completed.
@@ -144,10 +158,12 @@ function useDemoState() {
     setSubmitted(false);
     setApproved(false);
     setExtraDays(0);
+    setBuildTab("kit");
   };
 
   return {
     form, quiz, steps, tests, contactVerified, escalations, submittedForReview, approved, daysElapsed, doneCount, allTestsPass, buildTab,
+    readyForReview, submitForReview, approve, answerEscalation, loadSample,
     setBuildTab, submitRequest, setStepStatus, runTest, verifyContact, escalate, setSubmitted, setApproved, setExtraDays, reset,
   };
 }
